@@ -4,7 +4,7 @@
 
 **在线浏览**：<https://dinasss666.github.io/threejs-collection/>
 
-[![合集首页预览](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
+[![五个场景实机转动预览 · 01 The Other Garden → 05 狼堡奇遇](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
 
 ## 作品目录
 
@@ -26,7 +26,7 @@
 │   ├── build_gallery.py    # 读 projects.json → 生成 index.html
 │   └── gallery_template.html
 ├── docs/
-│   └── preview.webp        # README 顶部的首页预览图
+│   └── preview.webp        # README 顶部循环动图：五个场景实机转动录屏
 └── works/
     └── <id>/
         ├── index.html      # 作品本体（单文件，含 three.js 与全部素材）
