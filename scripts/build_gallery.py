@@ -93,8 +93,8 @@ def main() -> int:
         print("构建失败：\n  " + "\n  ".join(errors), file=sys.stderr)
         return 1
 
-    # newest first
-    works.sort(key=lambda w: w["date"], reverse=True)
+    # chronological: earliest work first (01 = oldest)
+    works.sort(key=lambda w: w["date"])
     cards = "\n".join(render_card(i, w) for i, w in enumerate(works))
 
     pages_url = data["pagesUrl"].rstrip("/") + "/"

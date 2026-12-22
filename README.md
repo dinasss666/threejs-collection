@@ -8,11 +8,11 @@
 
 | # | 场景 | 灵感 / 主题 | 日期 | 进入 |
 |---|------|-------------|------|------|
-| 01 | 狼堡奇遇 | 喜羊羊与灰太狼 | 2026-12-20 | [works/wolf-castle/](works/wolf-castle/) |
-| 02 | 红心城堡 | 爱丽丝梦游仙境 | 2026-12-12 | [works/alice-heart-castle/](works/alice-heart-castle/) |
+| 01 | The Other Garden | Midnight Miniatures（原创微缩场景） | 2026-11-22 | [works/the-other-garden/](works/the-other-garden/) |
+| 02 | 维也纳平安夜 | 胡桃夹子 | 2026-11-29 | [works/nutcracker-vienna/](works/nutcracker-vienna/) |
 | 03 | 草坡漫游 | 哈尔的移动城堡 | 2026-12-06 | [works/howls-moving-castle/](works/howls-moving-castle/) |
-| 04 | 维也纳平安夜 | 胡桃夹子 | 2026-11-29 | [works/nutcracker-vienna/](works/nutcracker-vienna/) |
-| 05 | The Other Garden | Midnight Miniatures（原创微缩场景） | 2026-11-22 | [works/the-other-garden/](works/the-other-garden/) |
+| 04 | 红心城堡 | 爱丽丝梦游仙境 | 2026-12-12 | [works/alice-heart-castle/](works/alice-heart-castle/) |
+| 05 | 狼堡奇遇 | 喜羊羊与灰太狼 | 2026-12-20 | [works/wolf-castle/](works/wolf-castle/) |
 
 ## 仓库结构
 
@@ -56,7 +56,7 @@
    git add -A && git commit -m "add: my-new-scene" && git push
    ```
 
-推送后 GitHub Pages 会自动重新部署，首页排序按 `date` 由新到旧。
+推送后 GitHub Pages 会自动重新部署，首页排序按 `date` 由早到晚（最早的编为 01）。
 
 本地预览（首页会读取相对路径的封面，建议起一个静态服务器）：
 
