@@ -47,7 +47,7 @@ def render_card(idx: int, work: dict) -> str:
     return f'''      <article class="work reveal" style="--accent:{esc(work["accent"])};--i:{idx}">
         <a class="work-link" href="{esc(entry)}" aria-label="进入场景：{esc(work["title"])}">
           <figure class="work-media">
-            <img src="{esc(cover)}" alt="{esc(work["kicker"])}《{esc(work["title"])}》场景预览" width="1200" height="750" loading="lazy" decoding="async">
+            <img src="{esc(cover)}" alt="{esc(work["kicker"])}《{esc(work["title"])}》场景预览" width="1200" height="750" decoding="async">
           </figure>
           <div class="work-body">
             <div class="work-meta">
