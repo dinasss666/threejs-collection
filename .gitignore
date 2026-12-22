@@ -1,0 +1,13 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local preview
+.venv/
+node_modules/

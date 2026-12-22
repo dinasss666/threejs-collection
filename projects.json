@@ -1,0 +1,57 @@
+{
+  "owner": "dinasss666",
+  "repo": "threejs-collection",
+  "pagesUrl": "https://dinasss666.github.io/threejs-collection/",
+  "works": [
+    {
+      "id": "wolf-castle",
+      "kicker": "喜羊羊与灰太狼",
+      "title": "狼堡奇遇",
+      "titleEn": "Pleasant Goat & Big Big Wolf",
+      "desc": "穿过鬼脸树林与木桥，推开狼堡的大门。从林口、大厅到露台与望远镜，一步步走进灰太狼的家，在城堡里找齐线索。",
+      "tags": ["动画复刻", "夜间漫游"],
+      "date": "2026-12-20",
+      "accent": "#e6905f"
+    },
+    {
+      "id": "alice-heart-castle",
+      "kicker": "爱丽丝梦游仙境",
+      "title": "红心城堡",
+      "titleEn": "Alice in Wonderland",
+      "desc": "月夜、吊桥与红心拱门。穿过女王的城门，在棋盘草坪与王座大厅之间，赴一场醒不过来的梦。",
+      "tags": ["动画复刻", "夜游探索"],
+      "date": "2026-12-12",
+      "accent": "#d1585a"
+    },
+    {
+      "id": "howls-moving-castle",
+      "kicker": "哈尔的移动城堡",
+      "title": "草坡漫游",
+      "titleEn": "Howl's Moving Castle",
+      "desc": "晴昼、黄昏到星夜，跟着冒烟的蒸汽城堡，沿着开满野花的小路走过草坡，望向云海后的山。",
+      "tags": ["动画复刻", "晴昼漫步"],
+      "date": "2026-12-06",
+      "accent": "#8fbbe8"
+    },
+    {
+      "id": "nutcracker-vienna",
+      "kicker": "胡桃夹子",
+      "title": "维也纳平安夜",
+      "titleEn": "The Nutcracker · 2010",
+      "desc": "圣诞广场的冰场、点灯的圣诞树、老城街角与温暖客厅。沿着街巷一路走下去，一夜走遍维也纳的平安夜。",
+      "tags": ["节日场景", "城市漫游"],
+      "date": "2026-11-29",
+      "accent": "#e3b366"
+    },
+    {
+      "id": "the-other-garden",
+      "kicker": "原创微缩场景",
+      "title": "The Other Garden",
+      "titleEn": "Midnight Miniatures",
+      "desc": "月光下的迷你庄园：粉红公寓、喷泉、花床与果园，暮景、亮景、白天与夕阳随时切换，花园里的灯一盏盏亮着。",
+      "tags": ["原创场景", "微缩模型"],
+      "date": "2026-11-22",
+      "accent": "#a696e8"
+    }
+  ]
+}
