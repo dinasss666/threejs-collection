@@ -2,9 +2,11 @@
 
 把喜欢的动画与故事，做成能亲手推门进去的 Three.js 场景。每个作品都是一个**单文件 HTML**：three.js、贴图、模型与音频全部内嵌，不依赖任何 CDN，离线也能直接打开。
 
+首页是一面**实时缩略图墙**：五个作品以 iframe 同屏真实运行，各自缓慢转动、互不干扰，点任意一张进入完整场景。
+
 **在线浏览**：<https://dinasss666.github.io/threejs-collection/>
 
-[![五个场景实机转动预览 · 01 The Other Garden → 05 狼堡奇遇](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
+[![实时缩略图墙 · 五个场景同屏各自运行](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
 
 ## 作品目录
 
@@ -26,7 +28,7 @@
 │   ├── build_gallery.py    # 读 projects.json → 生成 index.html
 │   └── gallery_template.html
 ├── docs/
-│   └── preview.webp        # README 顶部循环动图：五个场景实机转动录屏
+│   └── preview.webp        # README 顶部循环动图：实时缩略图墙同屏各自转动
 └── works/
     └── <id>/
         ├── index.html      # 作品本体（单文件，含 three.js 与全部素材）
@@ -37,7 +39,7 @@
 
 1. 新建目录 `works/<id>/`（`id` 用小写字母、数字、短横线，如 `my-new-scene`）。
 2. 把单文件场景放成 `works/<id>/index.html`。
-3. 放一张 `works/<id>/cover.webp` 封面（建议 1200×750，16:10）。
+3. 放一张 `works/<id>/cover.webp` 封面（建议 1200×750，16:10），同时用作缩略图加载前的占位图。
 4. 在 `projects.json` 的 `works` 数组里加一条：
 
    ```json
@@ -53,7 +55,8 @@
    }
    ```
 
-5. 重新生成首页并提交：
+5. 如果新场景自带 HUD / 标题栏，在 `scripts/build_gallery.py` 的 `HIDE_SELECTORS` 里补一条它的隐藏选择器（缩略图里会隐藏这些元素；不补也能跑，只是界面元素会出现在小窗口里）。
+6. 重新生成首页并提交：
 
    ```bash
    python scripts/build_gallery.py
@@ -73,7 +76,7 @@ python -m http.server 8080
 
 - 五个作品均为**单文件、零外部请求**的 three.js 场景（three.js r174 内联，素材以 base64 内嵌），直接双击 `works/<id>/index.html` 也能离线运行。
 - 渲染要求：支持 WebGL 2 的现代浏览器（桌面端 Chrome / Edge / Safari / Firefox）；部分场景支持移动端触屏漫游。
-- 首页为纯静态 HTML/CSS/JS，无框架、无外部字体与脚本；封面为真实页面无头浏览器首屏截图。
+- 首页为纯静态 HTML/CSS/JS，无框架、无外部字体与脚本。每个缩略图是直接嵌入的 `works/<id>/index.html`（iframe），加载后隐藏其界面元素并注入脚本让相机缓慢往返转动；各场景各自独立渲染、互不干扰。五个场景合计约 58 MB，首次打开会依次加载，未就绪时显示封面占位。
 - 单文件作品较大（1.5 MB – 19.6 MB），仓库总体积约 58 MB。新增作品请留意 GitHub 单文件 100 MB 上限。
 
 ## 声明

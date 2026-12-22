@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Build the collection gallery (index.html) from projects.json + gallery_template.html.
+"""Build the live thumbnail wall (index.html) from projects.json + gallery_template.html.
+
+Every tile embeds the real scene (works/<id>/index.html) in an <iframe>, hides its
+own HUD inside the frame and gently orbits the camera, so all works run live and
+independently on one page.
 
 Usage:
     python scripts/build_gallery.py
@@ -7,7 +11,7 @@ Usage:
 Adding a new work:
     1. put the single-file scene at  works/<id>/index.html
     2. put a 16:10 cover at            works/<id>/cover.webp  (1200x750 recommended)
-    3. add one entry to projects.json
+    3. add one entry to projects.json  (optionally add its "hide" selector below)
     4. run this script and commit both the new folder and the rebuilt index.html
 """
 from __future__ import annotations
@@ -25,44 +29,57 @@ TEMPLATE = ROOT / "scripts" / "gallery_template.html"
 OUT = ROOT / "index.html"
 
 ARROW = (
-    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" '
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" '
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg>'
+    '<path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>'
 )
+
+# CSS selectors that hide each scene's own HUD inside the live thumbnail.
+# (Each work keeps its untouched original index.html; we only inject this style at runtime.)
+HIDE_SELECTORS = {
+    "the-other-garden": "header,main.title,footer,.guide",
+    "nutcracker-vienna": "#exhibit > header,#exhibit > footer,#status,#markers",
+    "howls-moving-castle": ".hud",
+    "alice-heart-castle": "#brand,#controls,#tools,#hints,#dots",
+    "wolf-castle": "#ui,#loading,#toast",
+}
 
 
 def esc(value: str) -> str:
     return html.escape(str(value), quote=True)
 
 
-def render_card(idx: int, work: dict) -> str:
+def render_tile(idx: int, work: dict) -> str:
     wid = work["id"]
     entry = f"works/{wid}/"
     cover = f"works/{wid}/cover.webp"
-    display_date = work["date"].replace("-", ".")
-    title_en = (
-        f'<em>{esc(work["titleEn"])}</em>' if work.get("titleEn") else ""
-    )
-    tags = "".join(f"<li>{esc(t)}</li>" for t in work.get("tags", []))
-    return f'''      <article class="work reveal" style="--accent:{esc(work["accent"])};--i:{idx}">
-        <a class="work-link" href="{esc(entry)}" aria-label="进入场景：{esc(work["title"])}">
-          <figure class="work-media">
-            <img src="{esc(cover)}" alt="{esc(work["kicker"])}《{esc(work["title"])}》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">{esc(work["kicker"])}</p>
-              <span class="work-date">{esc(display_date)}</span>
-            </div>
-            <h3 class="work-title">{esc(work["title"])}{(" " + title_en) if title_en else ""}</h3>
-            <p class="work-desc">{esc(work["desc"])}</p>
-            <div class="work-foot">
-              <ul class="work-tags">{tags}</ul>
-              <span class="work-go">进入场景 <i>{ARROW}</i></span>
-            </div>
-          </div>
-        </a>
-      </article>'''
+    hide = HIDE_SELECTORS.get(wid, "")
+    title_full = f'{work["title"]} · {work["kicker"]}'
+    return f'''      <a class="tile" href="{esc(entry)}" target="_blank" rel="noopener"
+         style="--accent:{esc(work["accent"])}" data-id="{esc(wid)}" data-hide="{esc(hide)}"
+         aria-label="进入场景：{esc(title_full)}">
+        <img class="poster" src="{esc(cover)}" alt="" width="1200" height="750" decoding="async">
+        <iframe src="{esc(entry)}index.html" title="{esc(title_full)}（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">{idx + 1:02d}</span>
+          <span class="tile-text">
+            <span class="tile-title">{esc(work["title"])}</span>
+            <span class="tile-kicker">{esc(work["kicker"])}</span>
+          </span>
+          <span class="tile-go">走进场景<i>{ARROW}</i></span>
+        </div>
+      </a>'''
+
+
+def render_more(data: dict) -> str:
+    repo_url = f'https://github.com/{data["owner"]}/{data["repo"]}'
+    return f'''      <a class="tile tile-more" href="{esc(repo_url)}" target="_blank" rel="noopener">
+        <span class="more-plus">+</span>
+        <span class="more-title">更多世界正在建造中</span>
+        <span class="more-desc">这个合集不定时更新。新的动画场景做好后，会直接出现在这面墙上。</span>
+        <span class="more-link">在 GitHub 关注更新{ARROW}</span>
+      </a>'''
 
 
 def validate(works: list[dict]) -> list[str]:
@@ -95,12 +112,13 @@ def main() -> int:
 
     # chronological: earliest work first (01 = oldest)
     works.sort(key=lambda w: w["date"])
-    cards = "\n".join(render_card(i, w) for i, w in enumerate(works))
+    tiles = "\n".join(render_tile(i, w) for i, w in enumerate(works))
+    tiles += "\n" + render_more(data)
 
     pages_url = data["pagesUrl"].rstrip("/") + "/"
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, val in {
-        "{{CARDS}}": cards,
+        "{{TILES}}": tiles,
         "{{COUNT}}": f"{len(works):02d}",
         "{{YEAR}}": str(date.today().year),
         "{{PAGES_URL}}": esc(pages_url),
@@ -113,7 +131,7 @@ def main() -> int:
         return 1
 
     OUT.write_text(page, encoding="utf-8", newline="\n")
-    print(f"已生成 {OUT.name} · {len(works)} 个场景 · {OUT.stat().st_size / 1024:.1f} KB")
+    print(f"已生成 {OUT.name} · {len(works)} 个实时缩略图 · {OUT.stat().st_size / 1024:.1f} KB")
     return 0
 
 

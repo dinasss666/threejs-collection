@@ -1,432 +1,390 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Déliane · Three.js 场景集 — 可以走进去的动画世界</title>
-<meta name="description" content="把喜欢的动画与故事，做成能亲手推门进去的 Three.js 场景。05 个实时渲染、可交互、单文件离线可玩的 3D 世界。">
-<meta name="theme-color" content="#0d0c10">
-<meta property="og:type" content="website">
-<meta property="og:title" content="可以走进去的动画世界 · Three.js 场景集">
-<meta property="og:description" content="05 个实时渲染、可交互的 Three.js 场景，点开就能走进去。">
-<meta property="og:url" content="https://dinasss666.github.io/threejs-collection/">
-<meta property="og:image" content="https://dinasss666.github.io/threejs-collection/works/wolf-castle/cover.webp">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0c10'/%3E%3Cpath d='M32 9c2.4 15 7.6 20.6 23 23-15.4 2.4-20.6 8-23 23-2.4-15-7.6-20.6-23-23 15.4-2.4 20.6-8 23-23Z' fill='%23ffd49a'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>可以走进去的动画世界 · Déliane 的 Three.js 场景集</title>
+<meta name="description" content="五个实时运行的 Three.js 小场景，同屏各自转动、互不打扰，点开任意一张走进去。">
 <style>
   :root{
-    --bg:#0d0c10;
-    --ink:#f6f0e4;
-    --body:#a9a2b1;
-    --muted:#8d8697;
-    --line:rgba(255,255,255,.09);
-    --amber:#ffd49a;
-    --serif:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
-    --sans:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Consolas,monospace;
-    --wrap:min(1180px, 100% - clamp(40px, 7vw, 112px));
+    --paper:#f7f5f0;
+    --ink:#16151a;
+    --muted:#6e6a63;
+    --line:rgba(22,21,26,.1);
+    --card:#0d0c12;
+    --radius:14px;
+    --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --latin:"Quicksand","Avenir Next","Segoe UI",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%}
   body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font:15px/1.7 var(--sans);
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    overflow-x:hidden;
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(900px 420px at 12% -8%, rgba(230,144,95,.10), transparent 60%),
+      radial-gradient(760px 380px at 92% 0%, rgba(120,140,220,.10), transparent 60%);
+    background-attachment:fixed;
   }
-  body::before{
-    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-    background:
-      radial-gradient(900px 620px at 10% -6%, rgba(255,186,110,.15), transparent 62%),
-      radial-gradient(820px 620px at 96% 4%, rgba(122,112,232,.13), transparent 62%),
-      radial-gradient(760px 520px at 50% 104%, rgba(255,144,86,.08), transparent 62%),
-      var(--bg);
-  }
-  body::after{
-    content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size:180px 180px;
-  }
-  ::selection{background:rgba(255,212,154,.28);color:#fff}
-  a{color:inherit}
-  .wrap{width:var(--wrap);margin-inline:auto}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 clamp(18px,3.2vw,46px)}
 
-  /* ---------- top bar ---------- */
-  .topbar{position:absolute;top:0;left:0;right:0;z-index:5;padding:26px 0}
-  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
-  .brand{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
-  .brand-name{font-family:var(--serif);font-style:italic;font-size:23px;letter-spacing:.01em;line-height:1}
-  .brand-sep{width:1px;height:16px;background:rgba(255,255,255,.22)}
-  .brand-sub{font-size:10.5px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;white-space:nowrap}
-  .top-links{display:flex;align-items:center;gap:10px}
+  /* top bar */
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:18px;
+    padding:26px 0 0;
+  }
+  .brand{display:flex;align-items:baseline;gap:12px;font-size:15px;letter-spacing:.02em}
+  .brand b{font-family:var(--latin);font-weight:700;font-size:21px;letter-spacing:-.01em}
+  .brand span{
+    font-family:var(--latin);font-size:10.5px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .top nav{display:flex;align-items:center;gap:10px}
   .pill{
-    display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 15px;
-    border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);
-    color:#d8d2dc;font-size:12.5px;letter-spacing:.05em;text-decoration:none;white-space:nowrap;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    display:inline-flex;align-items:center;gap:7px;
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.6);font-size:12.5px;color:var(--muted);
     transition:border-color .25s,color .25s,background .25s;
   }
-  .pill:hover{border-color:rgba(255,212,154,.5);color:#ffe7c4;background:rgba(255,212,154,.07)}
-  .pill svg{width:13px;height:13px}
-  .pill .num{font-family:var(--serif);font-style:italic;color:var(--amber);font-size:14px}
+  .pill:hover{border-color:rgba(22,21,26,.28);color:var(--ink);background:#fff}
+  .pill b{font-family:var(--latin);font-weight:700;color:var(--ink);letter-spacing:.02em}
 
-  /* ---------- hero ---------- */
-  .hero{padding:clamp(142px, 21vh, 212px) 0 clamp(64px, 9vh, 108px)}
+  /* intro */
+  .intro{padding:clamp(34px,5vw,62px) 0 clamp(22px,3vw,34px)}
   .eyebrow{
-    display:inline-flex;align-items:center;gap:12px;margin:0;
-    font-size:11.5px;letter-spacing:.26em;text-transform:uppercase;color:#e9c48f;
+    margin:0 0 16px;display:flex;align-items:center;gap:10px;
+    font-family:var(--latin);font-size:11.5px;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;color:#b4693c;
   }
-  .eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,#e9c48f,rgba(233,196,143,0))}
+  .eyebrow::before{content:"";width:26px;height:1px;background:currentColor;opacity:.65}
   h1{
-    margin:28px 0 0;font-weight:700;
-    font-size:clamp(46px, 7.7vw, 106px);line-height:1.05;letter-spacing:-.025em;
-    color:var(--ink);
+    margin:0;font-size:clamp(34px,4.8vw,62px);line-height:1.08;
+    font-weight:800;letter-spacing:-.025em;max-width:14em;
   }
-  h1 .line{display:block}
-  h1 .grad{
-    display:inline-flex;align-items:flex-start;gap:.06em;padding-right:.06em;
-    background:linear-gradient(102deg,#fff6e6 4%,#ffd9a6 48%,#e4a964 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
+  h1 em{
+    font-family:var(--latin);font-style:normal;font-weight:700;
+    color:#c26e3f;
   }
-  h1 .spark{width:.36em;height:.36em;margin-top:.1em;flex:none;color:var(--amber);animation:twinkle 5.5s ease-in-out infinite}
-  h1 .spark svg{display:block;width:100%;height:100%}
-  @keyframes twinkle{0%,100%{transform:rotate(0deg) scale(1);opacity:.95}50%{transform:rotate(45deg) scale(.82);opacity:.65}}
-  .hero-row{
-    margin-top:clamp(34px, 5vh, 54px);
-    display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);
-    gap:clamp(26px, 5vw, 84px);align-items:end;
+  .lede{
+    margin:18px 0 0;font-size:clamp(14px,1.15vw,16px);line-height:1.85;color:var(--muted);
+    max-width:38em;
   }
-  .hero-lead p{margin:0;font-size:clamp(15px, 1.22vw, 17px);line-height:2;color:var(--body);max-width:35em}
-  .hero-lead strong{color:#f0e6d6;font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-  .chip{
-    font-size:12px;letter-spacing:.04em;padding:6px 13px;border-radius:999px;
-    border:1px solid var(--line);background:rgba(255,255,255,.025);color:#d5cedb;white-space:nowrap;
-  }
-  .chip b{color:#ffd9a8;font-weight:600}
-  .hero-side{justify-self:end;text-align:right}
-  .hero-count{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(58px, 6.4vw, 92px);line-height:.9;color:#f4ead8;letter-spacing:-.02em}
-  .hero-count sup{font-size:.3em;font-style:normal;color:var(--amber);vertical-align:top;margin-left:.15em;top:.2em;position:relative}
-  .hero-count-label{margin-top:14px;font-size:11.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
-  .hero-side p{margin:14px 0 0;font-size:12.5px;line-height:1.9;color:var(--muted)}
+  .lede strong{color:var(--ink);font-weight:600}
 
-  /* ---------- works ---------- */
-  .works{padding-bottom:clamp(90px, 12vh, 140px)}
-  .sec-head{
-    display:flex;align-items:baseline;justify-content:space-between;gap:20px;
-    border-top:1px solid var(--line);padding-top:22px;margin-bottom:clamp(40px, 5vw, 60px);
-  }
-  .sec-title{margin:0;font-size:11.5px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);display:flex;gap:12px;align-items:baseline}
-  .sec-title b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:15px;letter-spacing:.04em;color:#f2c58c;text-transform:none}
-  .sec-note{font-size:12px;color:#7d7689;letter-spacing:.06em;white-space:nowrap}
-
+  /* grid of live thumbnails */
   .grid{
-    display:grid;grid-template-columns:repeat(2, minmax(0,1fr));
-    column-gap:clamp(28px, 4.2vw, 58px);row-gap:clamp(52px, 6vw, 80px);
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:clamp(10px,1.1vw,16px);
+    padding-bottom:clamp(30px,4vw,52px);
   }
-  .work{padding-bottom:0}
-  .work-link{display:block;text-decoration:none;color:inherit;outline:none;-webkit-tap-highlight-color:transparent}
-
-  .work-media{
-    position:relative;margin:0;aspect-ratio:16/10;border-radius:18px;overflow:hidden;
-    background:#17151d;border:1px solid rgba(255,255,255,.08);
-    box-shadow:0 20px 50px -26px rgba(0,0,0,.85);
-    transition:border-color .5s ease, box-shadow .6s ease, transform .6s cubic-bezier(.2,.7,.2,1);
+  .tile{
+    position:relative;display:block;aspect-ratio:16/10;overflow:hidden;
+    border-radius:var(--radius);background:var(--card);
+    border:1px solid rgba(22,21,26,.14);
+    box-shadow:0 1px 2px rgba(20,18,14,.08), 0 26px 46px -34px rgba(20,18,14,.55);
+    transition:transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s;
     isolation:isolate;
+    outline:none;
   }
-  .work-media img{
-    width:100%;height:100%;object-fit:cover;display:block;
-    transform:scale(1.012);filter:saturate(.95) brightness(.9);
-    transition:transform 1.25s cubic-bezier(.16,.7,.16,1), filter .7s ease;
+  .tile:hover{transform:translateY(-5px);box-shadow:0 2px 4px rgba(20,18,14,.1), 0 34px 60px -30px rgba(20,18,14,.6)}
+  .tile:focus-visible{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--accent,#c26e3f)}
+  .tile .poster{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    filter:saturate(.96);
   }
-  .work-media::before{
-    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
-    background:linear-gradient(to top, rgba(9,8,12,.62) 0%, rgba(9,8,12,.14) 32%, rgba(9,8,12,0) 56%);
+  .tile iframe{
+    position:absolute;inset:0;width:100%;height:100%;border:0;
+    opacity:0;
+    pointer-events:none;
+    transform:scale(1.015);transition:opacity .8s ease, transform 1.4s cubic-bezier(.2,.7,.2,1);
   }
-  .work-media::after{
-    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;
-    background:radial-gradient(380px circle at var(--mx,68%) var(--my,28%), rgba(255,255,255,.17), transparent 62%);
-    transition:opacity .5s ease;
+  .tile.is-ready iframe{opacity:1}
+  .tile:hover iframe{transform:scale(1.055)}
+  .tile.is-ready .poster{opacity:0;transition:opacity .8s ease .2s}
+  .tile::after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(180deg, rgba(8,8,12,0) 42%, rgba(8,8,12,.82) 100%);
   }
-  .work-link:hover .work-media{
-    transform:translateY(-4px);
-    border-color:var(--accent);
-    border-color:color-mix(in srgb, var(--accent) 52%, transparent);
-    box-shadow:0 36px 84px -32px var(--accent), 0 22px 54px -26px rgba(0,0,0,.9);
+  .tile-cap{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;pointer-events:none;
+    display:flex;align-items:flex-end;gap:12px;
+    padding:clamp(12px,1.25vw,18px) clamp(13px,1.3vw,19px);
+    color:#fff;
   }
-  .work-link:hover .work-media::after{opacity:1}
-  .work-link:hover .work-media img{transform:scale(1.068);filter:saturate(1.06) brightness(1.02)}
-  .work-link:focus-visible .work-media{outline:2px solid #ffd9a0;outline-offset:4px}
+  .tile-no{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    min-width:34px;height:26px;padding:0 9px;border-radius:999px;
+    font-family:var(--latin);font-size:11px;font-weight:700;letter-spacing:.08em;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .tile-text{min-width:0;display:flex;flex-direction:column;gap:3px}
+  .tile-title{
+    font-size:clamp(14px,1.2vw,17px);font-weight:700;line-height:1.25;letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 12px rgba(0,0,0,.4);
+  }
+  .tile-kicker{
+    font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.66);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tile-go{
+    margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;color:#fff;white-space:nowrap;
+    padding:7px 11px;border-radius:999px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    opacity:.86;transform:translateX(-2px);
+    transition:opacity .3s, transform .4s cubic-bezier(.2,.7,.2,1), background .3s;
+  }
+  .tile-go i{display:inline-flex;font-style:normal}
+  .tile-go svg{width:13px;height:13px;display:block}
+  .tile:hover .tile-go{opacity:1;transform:translateX(0);background:var(--accent,#c26e3f)}
 
-  .work-body{padding:22px 4px 0}
-  .work-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 11px}
-  .work-kicker{
-    margin:0;display:flex;align-items:center;gap:10px;
-    font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;
-    color:var(--accent);
-    color:color-mix(in srgb, var(--accent) 74%, #fff);
+  /* "more" tile */
+  .tile-more{
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;
+    padding:clamp(18px,2.2vw,30px);
+    background:rgba(255,255,255,.46);
+    border:1.5px dashed rgba(22,21,26,.22);
+    box-shadow:none;color:var(--ink);
   }
-  .work-kicker::before{content:"";width:18px;height:1px;background:currentColor;opacity:.75}
-  .work-date{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#7f788b;white-space:nowrap}
-  .work-title{
-    margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 15px;
-    font-size:clamp(24px, 2.35vw, 31px);font-weight:650;letter-spacing:.01em;line-height:1.32;color:#f8f3e9;
+  .tile-more::after{display:none}
+  .tile-more:hover{transform:translateY(-3px);background:rgba(255,255,255,.85);box-shadow:0 24px 50px -34px rgba(20,18,14,.4)}
+  .more-plus{
+    font-family:var(--latin);font-size:26px;font-weight:600;color:#c26e3f;line-height:1;
+    width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    background:rgba(194,110,63,.10);border:1px solid rgba(194,110,63,.22);
   }
-  .work-title em{
-    font-family:var(--serif);font-style:italic;font-weight:400;
-    font-size:.56em;letter-spacing:.02em;color:#a59dae;white-space:nowrap;
+  .more-title{font-size:clamp(16px,1.4vw,19px);font-weight:700;letter-spacing:-.01em}
+  .more-desc{font-size:13px;line-height:1.75;color:var(--muted);max-width:20em}
+  .more-link{
+    margin-top:6px;display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;font-weight:600;color:var(--ink);
+    border-bottom:1px solid rgba(22,21,26,.25);padding-bottom:2px;
   }
-  .work-desc{margin:13px 0 0;font-size:14.5px;line-height:1.92;color:#a9a2b1;max-width:37em}
-  .work-foot{
-    margin-top:20px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);
-    display:flex;align-items:center;justify-content:space-between;gap:16px;
-  }
-  .work-tags{display:flex;flex-wrap:wrap;gap:6px 12px;list-style:none;margin:0;padding:0}
-  .work-tags li{font-size:11.5px;letter-spacing:.05em;color:#8f8899;white-space:nowrap}
-  .work-tags li::before{content:"#";margin-right:1px;color:var(--accent);opacity:.8}
-  .work-go{display:inline-flex;align-items:center;gap:10px;font-size:12.5px;letter-spacing:.1em;color:#d9d2e0;white-space:nowrap;flex:none}
-  .work-go i{
-    display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;
-    border:1px solid rgba(255,255,255,.2);color:#f6efe2;
-    transition:background .35s ease, border-color .35s ease, color .35s ease, transform .35s ease;
-  }
-  .work-go svg{width:15px;height:15px;transition:transform .35s ease}
-  .work-link:hover .work-go{color:#fff4e0}
-  .work-link:hover .work-go i{background:var(--accent);border-color:transparent;color:#1b1310;transform:translateX(4px)}
+  .more-link svg{width:13px;height:13px}
 
-  /* ---------- footer ---------- */
-  .site-foot{border-top:1px solid var(--line);padding:36px 0 46px;font-size:12.5px;color:#7d7689}
-  .foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px 44px}
-  .foot-brand{display:flex;align-items:baseline;gap:12px;color:#cfc8d5;white-space:nowrap}
-  .foot-brand span:first-child{font-family:var(--serif);font-style:italic;font-size:19px;color:#ede4d2}
-  .foot-note{flex:1 1 320px;max-width:44em;line-height:1.95;margin:0}
-  .foot-note a,.foot-links a{color:#bdb6c7;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:1px;transition:color .25s,border-color .25s}
-  .foot-note a:hover,.foot-links a:hover{color:#ffe2b8;border-color:rgba(255,212,154,.6)}
-  .foot-links{display:flex;gap:20px;white-space:nowrap}
-
-  /* ---------- reveal ---------- */
-  .reveal{opacity:0;transform:translateY(26px);transition:opacity .95s cubic-bezier(.2,.7,.2,1), transform .95s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0) * 85ms)}
-  .reveal.in{opacity:1;transform:none}
-  .hero .reveal{transition-delay:calc(var(--i,0) * 110ms)}
-
-  /* ---------- responsive ---------- */
-  @media (max-width: 900px){
-    .hero-row{grid-template-columns:1fr;align-items:start;gap:36px}
-    .hero-side{justify-self:start;text-align:left;display:flex;flex-direction:column;gap:0}
-    .hero-side p{max-width:34em}
-    .hero-count{font-size:64px}
+  /* footer */
+  .foot{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:20px 0 34px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);letter-spacing:.02em;
   }
-  @media (max-width: 760px){
-    body{font-size:14.5px}
-    .topbar{padding:20px 0}
-    .brand-sub,.brand-sep{display:none}
-    .brand-name{font-size:21px}
-    .pill{padding:0 12px;height:34px;font-size:12px}
-    .grid{grid-template-columns:1fr;row-gap:54px;padding-bottom:0}
-    .work-body{padding:20px 2px 0}
-    .work-desc{font-size:14px}
-    .sec-note{display:none}
-    .work-foot{gap:10px}
-    .foot-links{gap:16px}
+  .foot .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7cc08a;margin-right:8px;vertical-align:1px;box-shadow:0 0 0 3px rgba(124,192,138,.2)}
+  .foot b{color:var(--ink);font-weight:600}
+  .foot strong{color:var(--ink);font-weight:600}
+
+  @media (max-width:1000px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
-  @media (prefers-reduced-motion: reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-    .reveal{opacity:1;transform:none}
+  @media (max-width:620px){
+    .top{padding-top:18px}
+    .brand span{display:none}
+    .intro{padding-top:28px}
+    .grid{grid-template-columns:1fr;gap:12px}
+    .tile-go{display:none}
+    .foot{padding-bottom:26px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tile,.tile iframe,.tile-go{transition:none}
   }
 </style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="./" aria-label="回到合集首页">
-      <span class="brand-name">Déliane</span>
-      <span class="brand-sep" aria-hidden="true"></span>
-      <span class="brand-sub">Three.js Scenes</span>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Déliane 的 Three.js 场景集">
+      <b>Déliane</b><span>Three.js Scenes</span>
     </a>
-    <nav class="top-links" aria-label="外部链接">
-      <span class="pill" title="收录场景数"><span class="num">05</span> SCENES</span>
-      <a class="pill" href="https://github.com/dinasss666/threejs-collection" target="_blank" rel="noopener">
-        GitHub
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>
-      </a>
+    <nav>
+      <span class="pill"><b>05</b> 个实时场景</span>
+      <a class="pill" href="https://github.com/dinasss666/threejs-collection" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
-  </div>
-</header>
+  </header>
 
-<main>
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <p class="eyebrow reveal" style="--i:0">Interactive Worlds · 实时渲染</p>
-    <h1 id="hero-title" class="reveal" style="--i:1">
-      <span class="line">可以走进去的</span>
-      <span class="line grad">动画世界<span class="spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .8c1.3 7.6 3.6 10.2 11.2 11.2C15.6 13.3 13.3 16 12 23.2 10.7 16 8.4 13.3.8 12 8.4 10.9 10.7 8.4 12 .8Z"/></svg></span></span>
-    </h1>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">Live thumbnails · 实时缩略图</p>
+      <h1>可以走进去的<em>动画世界</em></h1>
+      <p class="lede">五个真实运行的三维小场景，同屏各自转动、互不干扰。<br class="br-d"><strong>点任意一张</strong>，推门走进去慢慢逛。</p>
+    </section>
 
-    <div class="hero-row">
-      <div class="hero-lead reveal" style="--i:2">
-        <p>把喜欢的动画与故事，做成<strong>能亲手推门进去的房间</strong>。这些场景全部用 Three.js 实时渲染——转一转视角，靠近一处灯火，或者沿着小路走两步。</p>
-        <div class="chips">
-          <span class="chip"><b>05</b> 个场景</span>
-          <span class="chip">单文件 · 离线可玩</span>
-          <span class="chip">WebGL 2 实时渲染</span>
-          <span class="chip">支持触屏漫游</span>
+    <section class="grid" aria-label="作品缩略图">
+      <a class="tile" href="works/the-other-garden/" target="_blank" rel="noopener"
+         style="--accent:#a696e8" data-id="the-other-garden" data-hide="header,main.title,footer,.guide"
+         aria-label="进入场景：The Other Garden · 原创微缩场景">
+        <img class="poster" src="works/the-other-garden/cover.webp" alt="" width="1200" height="750" decoding="async">
+        <iframe src="works/the-other-garden/index.html" title="The Other Garden · 原创微缩场景（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">01</span>
+          <span class="tile-text">
+            <span class="tile-title">The Other Garden</span>
+            <span class="tile-kicker">原创微缩场景</span>
+          </span>
+          <span class="tile-go">走进场景<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></i></span>
         </div>
-      </div>
-      <aside class="hero-side reveal" style="--i:3">
-        <div class="hero-count" aria-hidden="true">05<sup>✦</sup></div>
-        <div class="hero-count-label">Selected Works</div>
-        <p>持续更新中。每个场景都是独立的小世界，<br>点开卡片就能直接走进去。</p>
-      </aside>
-    </div>
-  </section>
+      </a>
+      <a class="tile" href="works/nutcracker-vienna/" target="_blank" rel="noopener"
+         style="--accent:#e3b366" data-id="nutcracker-vienna" data-hide="#exhibit &gt; header,#exhibit &gt; footer,#status,#markers"
+         aria-label="进入场景：维也纳平安夜 · 胡桃夹子">
+        <img class="poster" src="works/nutcracker-vienna/cover.webp" alt="" width="1200" height="750" decoding="async">
+        <iframe src="works/nutcracker-vienna/index.html" title="维也纳平安夜 · 胡桃夹子（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">02</span>
+          <span class="tile-text">
+            <span class="tile-title">维也纳平安夜</span>
+            <span class="tile-kicker">胡桃夹子</span>
+          </span>
+          <span class="tile-go">走进场景<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></i></span>
+        </div>
+      </a>
+      <a class="tile" href="works/howls-moving-castle/" target="_blank" rel="noopener"
+         style="--accent:#8fbbe8" data-id="howls-moving-castle" data-hide=".hud"
+         aria-label="进入场景：草坡漫游 · 哈尔的移动城堡">
+        <img class="poster" src="works/howls-moving-castle/cover.webp" alt="" width="1200" height="750" decoding="async">
+        <iframe src="works/howls-moving-castle/index.html" title="草坡漫游 · 哈尔的移动城堡（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">03</span>
+          <span class="tile-text">
+            <span class="tile-title">草坡漫游</span>
+            <span class="tile-kicker">哈尔的移动城堡</span>
+          </span>
+          <span class="tile-go">走进场景<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></i></span>
+        </div>
+      </a>
+      <a class="tile" href="works/alice-heart-castle/" target="_blank" rel="noopener"
+         style="--accent:#d1585a" data-id="alice-heart-castle" data-hide="#brand,#controls,#tools,#hints,#dots"
+         aria-label="进入场景：红心城堡 · 爱丽丝梦游仙境">
+        <img class="poster" src="works/alice-heart-castle/cover.webp" alt="" width="1200" height="750" decoding="async">
+        <iframe src="works/alice-heart-castle/index.html" title="红心城堡 · 爱丽丝梦游仙境（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">04</span>
+          <span class="tile-text">
+            <span class="tile-title">红心城堡</span>
+            <span class="tile-kicker">爱丽丝梦游仙境</span>
+          </span>
+          <span class="tile-go">走进场景<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></i></span>
+        </div>
+      </a>
+      <a class="tile" href="works/wolf-castle/" target="_blank" rel="noopener"
+         style="--accent:#e6905f" data-id="wolf-castle" data-hide="#ui,#loading,#toast"
+         aria-label="进入场景：狼堡奇遇 · 喜羊羊与灰太狼">
+        <img class="poster" src="works/wolf-castle/cover.webp" alt="" width="1200" height="750" decoding="async">
+        <iframe src="works/wolf-castle/index.html" title="狼堡奇遇 · 喜羊羊与灰太狼（实时预览）"
+                loading="lazy" scrolling="no" tabindex="-1" aria-hidden="true"></iframe>
+        <div class="tile-cap">
+          <span class="tile-no">05</span>
+          <span class="tile-text">
+            <span class="tile-title">狼堡奇遇</span>
+            <span class="tile-kicker">喜羊羊与灰太狼</span>
+          </span>
+          <span class="tile-go">走进场景<i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></i></span>
+        </div>
+      </a>
+      <a class="tile tile-more" href="https://github.com/dinasss666/threejs-collection" target="_blank" rel="noopener">
+        <span class="more-plus">+</span>
+        <span class="more-title">更多世界正在建造中</span>
+        <span class="more-desc">这个合集不定时更新。新的动画场景做好后，会直接出现在这面墙上。</span>
+        <span class="more-link">在 GitHub 关注更新<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg></span>
+      </a>
+    </section>
+  </main>
 
-  <section class="works wrap" aria-labelledby="works-title">
-    <div class="sec-head reveal">
-      <h2 class="sec-title" id="works-title"><b>Scenes</b> 场景目录</h2>
-      <span class="sec-note">按创作时间 · 由早到晚</span>
-    </div>
-    <div class="grid">
-      <article class="work reveal" style="--accent:#a696e8;--i:0">
-        <a class="work-link" href="works/the-other-garden/" aria-label="进入场景：The Other Garden">
-          <figure class="work-media">
-            <img src="works/the-other-garden/cover.webp" alt="原创微缩场景《The Other Garden》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">原创微缩场景</p>
-              <span class="work-date">2026.11.22</span>
-            </div>
-            <h3 class="work-title">The Other Garden <em>Midnight Miniatures</em></h3>
-            <p class="work-desc">月光下的迷你庄园：粉红公寓、喷泉、花床与果园，暮景、亮景、白天与夕阳随时切换，花园里的灯一盏盏亮着。</p>
-            <div class="work-foot">
-              <ul class="work-tags"><li>原创场景</li><li>微缩模型</li></ul>
-              <span class="work-go">进入场景 <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></i></span>
-            </div>
-          </div>
-        </a>
-      </article>
-      <article class="work reveal" style="--accent:#e3b366;--i:1">
-        <a class="work-link" href="works/nutcracker-vienna/" aria-label="进入场景：维也纳平安夜">
-          <figure class="work-media">
-            <img src="works/nutcracker-vienna/cover.webp" alt="胡桃夹子《维也纳平安夜》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">胡桃夹子</p>
-              <span class="work-date">2026.11.29</span>
-            </div>
-            <h3 class="work-title">维也纳平安夜 <em>The Nutcracker · 2010</em></h3>
-            <p class="work-desc">圣诞广场的冰场、点灯的圣诞树、老城街角与温暖客厅。沿着街巷一路走下去，一夜走遍维也纳的平安夜。</p>
-            <div class="work-foot">
-              <ul class="work-tags"><li>节日场景</li><li>城市漫游</li></ul>
-              <span class="work-go">进入场景 <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></i></span>
-            </div>
-          </div>
-        </a>
-      </article>
-      <article class="work reveal" style="--accent:#8fbbe8;--i:2">
-        <a class="work-link" href="works/howls-moving-castle/" aria-label="进入场景：草坡漫游">
-          <figure class="work-media">
-            <img src="works/howls-moving-castle/cover.webp" alt="哈尔的移动城堡《草坡漫游》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">哈尔的移动城堡</p>
-              <span class="work-date">2026.12.06</span>
-            </div>
-            <h3 class="work-title">草坡漫游 <em>Howl&#x27;s Moving Castle</em></h3>
-            <p class="work-desc">晴昼、黄昏到星夜，跟着冒烟的蒸汽城堡，沿着开满野花的小路走过草坡，望向云海后的山。</p>
-            <div class="work-foot">
-              <ul class="work-tags"><li>动画复刻</li><li>晴昼漫步</li></ul>
-              <span class="work-go">进入场景 <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></i></span>
-            </div>
-          </div>
-        </a>
-      </article>
-      <article class="work reveal" style="--accent:#d1585a;--i:3">
-        <a class="work-link" href="works/alice-heart-castle/" aria-label="进入场景：红心城堡">
-          <figure class="work-media">
-            <img src="works/alice-heart-castle/cover.webp" alt="爱丽丝梦游仙境《红心城堡》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">爱丽丝梦游仙境</p>
-              <span class="work-date">2026.12.12</span>
-            </div>
-            <h3 class="work-title">红心城堡 <em>Alice in Wonderland</em></h3>
-            <p class="work-desc">晚霞、吊桥与红心拱门。穿过女王的城门，在棋盘草坪与王座大厅之间，赴一场醒不过来的梦。</p>
-            <div class="work-foot">
-              <ul class="work-tags"><li>动画复刻</li><li>暮色探索</li></ul>
-              <span class="work-go">进入场景 <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></i></span>
-            </div>
-          </div>
-        </a>
-      </article>
-      <article class="work reveal" style="--accent:#e6905f;--i:4">
-        <a class="work-link" href="works/wolf-castle/" aria-label="进入场景：狼堡奇遇">
-          <figure class="work-media">
-            <img src="works/wolf-castle/cover.webp" alt="喜羊羊与灰太狼《狼堡奇遇》场景预览" width="1200" height="750" decoding="async">
-          </figure>
-          <div class="work-body">
-            <div class="work-meta">
-              <p class="work-kicker">喜羊羊与灰太狼</p>
-              <span class="work-date">2026.12.20</span>
-            </div>
-            <h3 class="work-title">狼堡奇遇 <em>Pleasant Goat &amp; Big Big Wolf</em></h3>
-            <p class="work-desc">穿过鬼脸树林与木桥，推开狼堡的大门。从林口、大厅到露台与望远镜，一步步走进灰太狼的家，在城堡里找齐线索。</p>
-            <div class="work-foot">
-              <ul class="work-tags"><li>动画复刻</li><li>昼夜漫游</li></ul>
-              <span class="work-go">进入场景 <i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></i></span>
-            </div>
-          </div>
-        </a>
-      </article>
-    </div>
-  </section>
-</main>
-
-<footer class="site-foot">
-  <div class="wrap foot-row">
-    <div class="foot-brand"><span>Déliane</span><span>Three.js 场景集</span></div>
-    <p class="foot-note">
-      所有场景均为个人学习与练习作品，以动画、电影与童话为灵感进行三维重建；其中的角色、名称与设定版权归原作者及版权方所有，本站不作任何商业用途。
-      源码托管在 <a href="https://github.com/dinasss666/threejs-collection" target="_blank" rel="noopener">GitHub</a>，建议使用桌面端 Chrome / Edge / Safari 体验，部分场景支持手机触屏。
-    </p>
-    <div class="foot-links">
-      <a href="https://github.com/dinasss666/threejs-collection" target="_blank" rel="noopener">GitHub 仓库</a>
-      <a href="#hero-title">回到顶部</a>
-    </div>
-  </div>
-</footer>
+  <footer class="foot">
+    <span><span class="dot"></span>所有缩略图都是<strong>真实场景在实时渲染</strong>，不是录屏</span>
+    <span>© 2026 <b>Déliane</b> · 个人学习与练习作品</span>
+  </footer>
+</div>
 
 <script>
-(function(){
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var items = document.querySelectorAll('.reveal');
-  if (reduce || !('IntersectionObserver' in window)) {
-    items.forEach(function(el){ el.classList.add('in'); });
-  } else {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
+(() => {
+  const tiles = Array.from(document.querySelectorAll('.tile[data-id]'));
+
+  function startOrbit(frame, index) {
+    const doc = frame.contentDocument;
+    const win = frame.contentWindow;
+    if (!doc || !win) return;
+    try {
+      const EP = win.Element.prototype;
+      EP.setPointerCapture = function () {};
+      EP.releasePointerCapture = function () {};
+      EP.hasPointerCapture = function () { return false; };
+    } catch (e) {}
+    const canvas = doc.querySelector('canvas');
+    if (!canvas) return;
+    const PE = win.PointerEvent || win.MouseEvent;
+    if (!PE) return;
+    const pid = 1 + index;
+    let down = false, last = 0;
+    const fire = (type, x, y, buttons) => {
+      const ev = new PE(type, {
+        bubbles: true, cancelable: true, composed: true, view: win,
+        clientX: x, clientY: y, button: 0, buttons: buttons,
+        pointerId: pid, pointerType: 'mouse', isPrimary: true
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
-    items.forEach(function(el){ io.observe(el); });
+      canvas.dispatchEvent(ev);
+    };
+    const tick = (now) => {
+      win.requestAnimationFrame(tick);
+      if (now - last < 33) return;
+      last = now;
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const amp = Math.min(76, r.width * 0.16);
+      const x = cx + Math.sin(now / 1000 * 0.34 + index * 1.6) * amp;
+      if (!down) { fire('pointerdown', x, cy, 1); down = true; }
+      else fire('pointermove', x, cy, 1);
+    };
+    win.requestAnimationFrame(tick);
   }
 
-  // pointer-follow highlight on covers (pointer devices only)
-  if (window.matchMedia && matchMedia('(hover: hover)').matches && !reduce) {
-    document.querySelectorAll('.work-media').forEach(function(media){
-      media.addEventListener('pointermove', function(e){
-        var r = media.getBoundingClientRect();
-        media.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-        media.style.setProperty('--my', (e.clientY - r.top) + 'px');
-      });
-    });
+  // 与封面保持同一时段（晴天的狼堡、黄昏的红心城堡）
+  const PRESETS = { 'alice-heart-castle': '黄昏', 'wolf-castle': '晴天' };
+
+  function prepare(tile) {
+    const frame = tile.querySelector('iframe');
+    if (!frame || tile.dataset.ready) return;
+    const doc = frame.contentDocument;
+    if (!doc) { tile.classList.add('is-ready'); return; }
+    const preset = PRESETS[tile.dataset.id];
+    if (preset) {
+      try {
+        const btn = Array.from(doc.querySelectorAll('button'))
+          .find((b) => b.textContent.replace(/\s+/g, '').includes(preset));
+        if (btn) btn.click();
+      } catch (e) {}
+    }
+    const hide = tile.dataset.hide || '';
+    try {
+      const st = doc.createElement('style');
+      st.textContent = (hide ? hide + '{display:none !important}' : '') +
+        'html,body{overflow:hidden !important;margin:0 !important;background:#0b0b12 !important}' +
+        'body{cursor:default !important}';
+      (doc.head || doc.documentElement).appendChild(st);
+    } catch (e) {}
+    tile.dataset.ready = '1';
+    tile.classList.add('is-ready');
+    startOrbit(frame, tiles.indexOf(tile));
   }
+
+  tiles.forEach((tile) => {
+    const frame = tile.querySelector('iframe');
+    if (!frame) return;
+    frame.addEventListener('load', () => prepare(tile));
+    try {
+      if (frame.contentDocument && frame.contentDocument.readyState === 'complete' && frame.contentDocument.querySelector('canvas')) {
+        setTimeout(() => prepare(tile), 300);
+      }
+    } catch (e) {}
+  });
 })();
 </script>
 </body>
