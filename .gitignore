@@ -11,3 +11,6 @@ __pycache__/
 # Local preview
 .venv/
 node_modules/
+
+# 字体源文件（可选，subset_fonts.py 会用到；不进仓库）
+fonts/_src/

@@ -14,7 +14,8 @@
         "微缩模型"
       ],
       "date": "2026-11-22",
-      "accent": "#a696e8"
+      "accent": "#7c63f2",
+      "latinTitle": true
     },
     {
       "id": "nutcracker-vienna",
@@ -27,7 +28,7 @@
         "城市漫游"
       ],
       "date": "2026-11-29",
-      "accent": "#e3b366"
+      "accent": "#e874b0"
     },
     {
       "id": "howls-moving-castle",
@@ -40,7 +41,7 @@
         "晴昼漫步"
       ],
       "date": "2026-12-06",
-      "accent": "#8fbbe8"
+      "accent": "#3d9fe8"
     },
     {
       "id": "alice-heart-castle",
@@ -53,7 +54,7 @@
         "暮色探索"
       ],
       "date": "2026-12-12",
-      "accent": "#d1585a"
+      "accent": "#e25b6c"
     },
     {
       "id": "wolf-castle",
@@ -66,7 +67,7 @@
         "昼夜漫游"
       ],
       "date": "2026-12-20",
-      "accent": "#e6905f"
+      "accent": "#f08a45"
     }
   ]
 }
