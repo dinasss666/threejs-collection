@@ -12,7 +12,7 @@
 
 | # | 场景 | 灵感 / 主题 | 日期 | 进入 |
 |---|------|-------------|------|------|
-| 01 | The Other Garden | Midnight Miniatures（原创微缩场景） | 2026-11-22 | [works/the-other-garden/](works/the-other-garden/) |
+| 01 | The Other Garden | 鬼妈妈 | 2026-11-22 | [works/the-other-garden/](works/the-other-garden/) |
 | 02 | 维也纳平安夜 | 胡桃夹子 | 2026-11-29 | [works/nutcracker-vienna/](works/nutcracker-vienna/) |
 | 03 | 草坡漫游 | 哈尔的移动城堡 | 2026-12-06 | [works/howls-moving-castle/](works/howls-moving-castle/) |
 | 04 | 红心城堡 | 爱丽丝梦游仙境 | 2026-12-12 | [works/alice-heart-castle/](works/alice-heart-castle/) |
