@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>可以走进去的动画世界 · Déliane 的 Three.js 场景集</title>
-<meta name="description" content="五个实时运行的 Three.js 小场景，同屏各自转动、互不打扰，点开任意一张走进去。">
+<meta name="description" content="{{COUNT_CN}}个实时运行的 Three.js 小场景，同屏各自转动、互不打扰，点开任意一张走进去。">
 <style>
   :root{
     --paper:#f7f5f0;
@@ -144,8 +144,9 @@
 
   /* "more" tile */
   .tile-more{
-    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;
-    padding:clamp(18px,2.2vw,30px);
+    grid-column:1/-1;aspect-ratio:auto;
+    display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 18px;
+    padding:clamp(16px,1.9vw,24px) clamp(18px,2.4vw,30px);
     background:rgba(255,255,255,.46);
     border:1.5px dashed rgba(22,21,26,.22);
     box-shadow:none;color:var(--ink);
@@ -153,14 +154,14 @@
   .tile-more::after{display:none}
   .tile-more:hover{transform:translateY(-3px);background:rgba(255,255,255,.85);box-shadow:0 24px 50px -34px rgba(20,18,14,.4)}
   .more-plus{
-    font-family:var(--latin);font-size:26px;font-weight:600;color:#c26e3f;line-height:1;
-    width:42px;height:42px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+    flex:none;font-family:var(--latin);font-size:22px;font-weight:600;color:#c26e3f;line-height:1;
+    width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
     background:rgba(194,110,63,.10);border:1px solid rgba(194,110,63,.22);
   }
-  .more-title{font-size:clamp(16px,1.4vw,19px);font-weight:700;letter-spacing:-.01em}
-  .more-desc{font-size:13px;line-height:1.75;color:var(--muted);max-width:20em}
+  .more-title{flex:none;font-size:clamp(16px,1.35vw,18px);font-weight:700;letter-spacing:-.01em}
+  .more-desc{flex:1 1 280px;font-size:13px;line-height:1.7;color:var(--muted);max-width:40em}
   .more-link{
-    margin-top:6px;display:inline-flex;align-items:center;gap:7px;
+    flex:none;margin:0 0 0 auto;display:inline-flex;align-items:center;gap:7px;
     font-size:12.5px;font-weight:600;color:var(--ink);
     border-bottom:1px solid rgba(22,21,26,.25);padding-bottom:2px;
   }
@@ -185,6 +186,9 @@
     .intro{padding-top:28px}
     .grid{grid-template-columns:1fr;gap:12px}
     .tile-go{display:none}
+    .tile-more{flex-direction:column;align-items:flex-start;gap:8px}
+    .more-desc{flex:none}
+    .more-link{margin:4px 0 0}
     .foot{padding-bottom:26px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -208,7 +212,7 @@
     <section class="intro">
       <p class="eyebrow">Live thumbnails · 实时缩略图</p>
       <h1>可以走进去的<em>动画世界</em></h1>
-      <p class="lede">五个真实运行的三维小场景，同屏各自转动、互不干扰。<br class="br-d"><strong>点任意一张</strong>，推门走进去慢慢逛。</p>
+      <p class="lede">{{COUNT_CN}}个真实运行的三维小场景，同屏各自转动、互不干扰。<br class="br-d"><strong>点任意一张</strong>，推门走进去慢慢逛。</p>
     </section>
 
     <section class="grid" aria-label="作品缩略图">
@@ -266,30 +270,50 @@
     win.requestAnimationFrame(tick);
   }
 
-  // 与封面保持同一时段（晴天的狼堡、黄昏的红心城堡）
-  const PRESETS = { 'alice-heart-castle': '黄昏', 'wolf-castle': '晴天' };
+  // 与封面保持同一时段（晴天的狼堡、黄昏的红心城堡与奥菲莉娅阁楼）
+  const PRESETS = { 'alice-heart-castle': '黄昏', 'wolf-castle': '晴天', 'wednesday-ophelia-attic': '黄昏' };
 
   function prepare(tile) {
     const frame = tile.querySelector('iframe');
-    if (!frame || tile.dataset.ready) return;
+    if (!frame || tile.dataset.ready === '1') return;
     const doc = frame.contentDocument;
     if (!doc) { tile.classList.add('is-ready'); return; }
-    const preset = PRESETS[tile.dataset.id];
-    if (preset) {
+
+    // Hide the scene's own HUD (and apply its preset mood) once, as early as possible.
+    if (tile.dataset.styled !== '1') {
+      const preset = PRESETS[tile.dataset.id];
+      if (preset) {
+        try {
+          const btn = Array.from(doc.querySelectorAll('button'))
+            .find((b) => b.textContent.replace(/\s+/g, '').includes(preset));
+          if (btn) btn.click();
+        } catch (e) {}
+      }
+      const hide = tile.dataset.hide || '';
       try {
-        const btn = Array.from(doc.querySelectorAll('button'))
-          .find((b) => b.textContent.replace(/\s+/g, '').includes(preset));
-        if (btn) btn.click();
+        const st = doc.createElement('style');
+        st.textContent = (hide ? hide + '{display:none !important}' : '') +
+          'html,body{overflow:hidden !important;margin:0 !important;background:#0b0b12 !important}' +
+          'body{cursor:default !important}';
+        (doc.head || doc.documentElement).appendChild(st);
       } catch (e) {}
+      tile.dataset.styled = '1';
     }
-    const hide = tile.dataset.hide || '';
+
+    // Some scenes create their canvas / finish warming up asynchronously: keep the
+    // cover poster until the real canvas (and any required ready flag) exists.
+    const waitFor = tile.dataset.readySelector || '';
+    let ready = false;
     try {
-      const st = doc.createElement('style');
-      st.textContent = (hide ? hide + '{display:none !important}' : '') +
-        'html,body{overflow:hidden !important;margin:0 !important;background:#0b0b12 !important}' +
-        'body{cursor:default !important}';
-      (doc.head || doc.documentElement).appendChild(st);
+      ready = !!doc.querySelector('canvas') && (!waitFor || !!doc.querySelector(waitFor));
     } catch (e) {}
+    if (!ready) {
+      if (!tile.dataset.waiting) {
+        tile.dataset.waiting = '1';
+        setTimeout(() => { delete tile.dataset.waiting; prepare(tile); }, 500);
+      }
+      return;
+    }
     tile.dataset.ready = '1';
     tile.classList.add('is-ready');
     startOrbit(frame, tiles.indexOf(tile));

@@ -42,6 +42,13 @@ HIDE_SELECTORS = {
     "howls-moving-castle": ".hud",
     "alice-heart-castle": "#brand,#controls,#tools,#hints,#dots",
     "wolf-castle": "#ui,#loading,#toast",
+    "wednesday-ophelia-attic": "#ui,#loading,#graphicsRecovery,#activityHint",
+}
+
+# Optional selector that must exist inside the iframe before the tile is revealed.
+# Used by scenes that build their canvas / finish warming up asynchronously.
+READY_SELECTORS = {
+    "wednesday-ophelia-attic": "body.ready",
 }
 
 
@@ -54,9 +61,10 @@ def render_tile(idx: int, work: dict) -> str:
     entry = f"works/{wid}/"
     cover = f"works/{wid}/cover.webp"
     hide = HIDE_SELECTORS.get(wid, "")
+    ready = READY_SELECTORS.get(wid, "")
     title_full = f'{work["title"]} · {work["kicker"]}'
     return f'''      <a class="tile" href="{esc(entry)}" target="_blank" rel="noopener"
-         style="--accent:{esc(work["accent"])}" data-id="{esc(wid)}" data-hide="{esc(hide)}"
+         style="--accent:{esc(work["accent"])}" data-id="{esc(wid)}" data-hide="{esc(hide)}" data-ready-selector="{esc(ready)}"
          aria-label="进入场景：{esc(title_full)}">
         <img class="poster" src="{esc(cover)}" alt="" width="1200" height="750" decoding="async">
         <iframe src="{esc(entry)}index.html" title="{esc(title_full)}（实时预览）"
@@ -116,10 +124,13 @@ def main() -> int:
     tiles += "\n" + render_more(data)
 
     pages_url = data["pagesUrl"].rstrip("/") + "/"
+    cn_numbers = {1: "一", 2: "两", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十"}
+    count_cn = cn_numbers.get(len(works), str(len(works)))
     page = TEMPLATE.read_text(encoding="utf-8")
     for key, val in {
         "{{TILES}}": tiles,
         "{{COUNT}}": f"{len(works):02d}",
+        "{{COUNT_CN}}": count_cn,
         "{{YEAR}}": str(date.today().year),
         "{{PAGES_URL}}": esc(pages_url),
         "{{REPO_URL}}": esc(f'https://github.com/{data["owner"]}/{data["repo"]}'),

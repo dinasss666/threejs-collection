@@ -2,11 +2,11 @@
 
 把喜欢的动画与故事，做成能亲手推门进去的 Three.js 场景。每个作品都是一个**单文件 HTML**：three.js、贴图、模型与音频全部内嵌，不依赖任何 CDN，离线也能直接打开。
 
-首页是一面**实时缩略图墙**：五个作品以 iframe 同屏真实运行，各自缓慢转动、互不干扰，点任意一张进入完整场景。
+首页是一面**实时缩略图墙**：六个作品以 iframe 同屏真实运行，各自缓慢转动、互不干扰，点任意一张进入完整场景。
 
 **在线浏览**：<https://dinasss666.github.io/threejs-collection/>
 
-[![实时缩略图墙 · 五个场景同屏各自运行](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
+[![实时缩略图墙 · 六个场景同屏各自运行](docs/preview.webp)](https://dinasss666.github.io/threejs-collection/)
 
 ## 作品目录
 
@@ -17,6 +17,7 @@
 | 03 | 草坡漫游 | 哈尔的移动城堡 | 2026-12-06 | [works/howls-moving-castle/](works/howls-moving-castle/) |
 | 04 | 红心城堡 | 爱丽丝梦游仙境 | 2026-12-12 | [works/alice-heart-castle/](works/alice-heart-castle/) |
 | 05 | 狼堡奇遇 | 喜羊羊与灰太狼 | 2026-12-20 | [works/wolf-castle/](works/wolf-castle/) |
+| 06 | 奥菲莉娅阁楼 | 星期三 | 2026-12-27 | [works/wednesday-ophelia-attic/](works/wednesday-ophelia-attic/) |
 
 ## 仓库结构
 
@@ -74,10 +75,10 @@ python -m http.server 8080
 
 ## 技术说明
 
-- 五个作品均为**单文件、零外部请求**的 three.js 场景（three.js r174 内联，素材以 base64 内嵌），直接双击 `works/<id>/index.html` 也能离线运行。
+- 六个作品均为**单文件、零外部请求**的 three.js 场景（three.js r174 内联，素材以 base64 内嵌），直接双击 `works/<id>/index.html` 也能离线运行。
 - 渲染要求：支持 WebGL 2 的现代浏览器（桌面端 Chrome / Edge / Safari / Firefox）；部分场景支持移动端触屏漫游。
-- 首页为纯静态 HTML/CSS/JS，无框架、无外部字体与脚本。每个缩略图是直接嵌入的 `works/<id>/index.html`（iframe），加载后隐藏其界面元素并注入脚本让相机缓慢往返转动；各场景各自独立渲染、互不干扰。五个场景合计约 58 MB，首次打开会依次加载，未就绪时显示封面占位。
-- 单文件作品较大（1.5 MB – 19.6 MB），仓库总体积约 58 MB。新增作品请留意 GitHub 单文件 100 MB 上限。
+- 首页为纯静态 HTML/CSS/JS，无框架、无外部字体与脚本。每个缩略图是直接嵌入的 `works/<id>/index.html`（iframe），加载后隐藏其界面元素并注入脚本让相机缓慢往返转动；各场景各自独立渲染、互不干扰。六个场景合计约 88 MB，首次打开会依次加载，未就绪时显示封面占位。
+- 单文件作品较大（1.6 MB – 28.9 MB），仓库总体积约 88 MB。新增作品请留意 GitHub 单文件 100 MB 上限。
 
 ## 声明
 
