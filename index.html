@@ -368,22 +368,54 @@
   // 与封面保持同一时段（晴天的狼堡、黄昏的红心城堡与奥菲莉娅阁楼）
   const PRESETS = { 'alice-heart-castle': '黄昏', 'wolf-castle': '晴天', 'wednesday-ophelia-attic': '黄昏' };
 
+  // Apply a scene's preset mood. Scenes whose time-of-day buttons carry aria-pressed
+  // tell us whether the click really reached the scene: heavy scenes build their world
+  // before attaching those handlers, so a click sent at the iframe's load event would
+  // be silently lost. Returns true once the preset is confirmed (or nothing to confirm).
+  function applyPreset(tile, doc) {
+    const preset = PRESETS[tile.dataset.id];
+    if (!preset) return true;
+    try {
+      const btn = Array.from(doc.querySelectorAll('button'))
+        .find((b) => b.textContent.replace(/\s+/g, '').includes(preset));
+      if (!btn) return false;
+      const pressed = btn.getAttribute('aria-pressed');
+      if (pressed === 'true') return true;
+      if (pressed === 'false') {
+        btn.click();
+        return btn.getAttribute('aria-pressed') === 'true';
+      }
+      // Legacy scenes without toggle state: click once, nothing to confirm.
+      if (tile.dataset.presetClicked !== '1') {
+        tile.dataset.presetClicked = '1';
+        btn.click();
+      }
+    } catch (e) {}
+    return true;
+  }
+
+  // Keep trying the preset in the background until the scene confirms it (or 5 min pass),
+  // so the mood still lands even if the scene finishes booting after the poster lifted.
+  function keepPreset(tile, doc) {
+    if (tile.dataset.presetRetry === '1') return;
+    tile.dataset.presetRetry = '1';
+    const started = Date.now();
+    const timer = setInterval(() => {
+      if (applyPreset(tile, doc) || Date.now() - started > 300000) {
+        clearInterval(timer);
+        try { delete tile.dataset.presetRetry; } catch (e) {}
+      }
+    }, 800);
+  }
+
   function prepare(tile) {
     const frame = tile.querySelector('iframe');
     if (!frame || tile.dataset.ready === '1') return;
     const doc = frame.contentDocument;
     if (!doc) { tile.classList.add('is-ready'); return; }
 
-    // Hide the scene's own HUD (and apply its preset mood) once, as early as possible.
+    // Hide the scene's own HUD once, as early as possible.
     if (tile.dataset.styled !== '1') {
-      const preset = PRESETS[tile.dataset.id];
-      if (preset) {
-        try {
-          const btn = Array.from(doc.querySelectorAll('button'))
-            .find((b) => b.textContent.replace(/\s+/g, '').includes(preset));
-          if (btn) btn.click();
-        } catch (e) {}
-      }
       const hide = tile.dataset.hide || '';
       try {
         const st = doc.createElement('style');
@@ -395,12 +427,23 @@
       tile.dataset.styled = '1';
     }
 
+    // Apply the preset mood the cover uses; heavy scenes may only accept it later.
+    const presetOK = applyPreset(tile, doc);
+    if (!presetOK) {
+      if (!tile.dataset.presetSince) tile.dataset.presetSince = String(Date.now());
+      keepPreset(tile, doc);
+    }
+
     // Some scenes create their canvas / finish warming up asynchronously: keep the
     // cover poster until the real canvas (and any required ready flag) exists.
+    // Wait for the preset too, but don't hold the poster hostage if a scene is slow to
+    // attach its controls (15 s grace, the background retry above still lands it).
     const waitFor = tile.dataset.readySelector || '';
+    const presetGrace = !presetOK && Date.now() - (+tile.dataset.presetSince || 0) > 15000;
     let ready = false;
     try {
-      ready = !!doc.querySelector('canvas') && (!waitFor || !!doc.querySelector(waitFor));
+      ready = !!doc.querySelector('canvas') && (!waitFor || !!doc.querySelector(waitFor)) &&
+        (presetOK || presetGrace);
     } catch (e) {}
     if (!ready) {
       if (!tile.dataset.waiting) {
